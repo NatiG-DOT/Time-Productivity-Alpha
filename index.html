@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeFlow - Track Your Productivity</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Simple productivity tracker with smart insights">
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TimeFlow">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%2310b981'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='120' fill='white'>⚡</text></svg>">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --productive: #10b981;
+            --neutral: #fbbf24;
+            --unproductive: #ef4444;
+            --bg-dark: #0f1419;
+            --bg-card: #1a1f29;
+            --text-primary: #e4e6eb;
+            --text-secondary: #8b92a8;
+            --accent: #3b82f6;
+            --border: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.5rem;
+            color: var(--productive);
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Date Navigation */
+        .date-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .date-nav button {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .date-nav button:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .current-date {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Motivation Banner */
+        .motivation-banner {
+            background: linear-gradient(135deg, var(--productive), var(--accent));
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .motivation-banner h2 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .motivation-banner p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .streak-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Comparison Card */
+        .comparison-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-row:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .comparison-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .comparison-value.better {
+            color: var(--productive);
+        }
+
+        .comparison-value.worse {
+            color: var(--unproductive);
+        }
+
+        /* Timeline */
+        .timeline {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .timeline h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .time-slot {
+            display: flex;
+            align-items: stretch;
+            margin-bottom: 0.5rem;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-slot:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .time-label {
+            background: var(--bg-card);
+            padding: 0.8rem 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+        }
+
+        .slot-content {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .slot-content.empty {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .slot-content.productive {
+            background: var(--productive);
+            color: white;
+            font-weight: 600;
+        }
+
+        .slot-content.neutral {
+            background: var(--neutral);
+            color: #1a1f29;
+            font-weight: 600;
+        }
+
+        .slot-content.unproductive {
+            background: var(--unproductive);
+            color: white;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: rgba(0,0,0,0.3);
+            border: none;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .delete-btn:hover {
+            background: rgba(0,0,0,0.5);
+        }
+
+        /* Modal for Click-to-Edit */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            border: 2px solid var(--border);
+        }
+
+        .modal h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .color-option {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 3px solid transparent;
+        }
+
+        .color-option.productive {
+            background: var(--productive);
+            color: white;
+        }
+
+        .color-option.neutral {
+            background: var(--neutral);
+            color: #1a1f29;
+        }
+
+        .color-option.unproductive {
+            background: var(--unproductive);
+            color: white;
+        }
+
+        .color-option.selected {
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--productive);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .stat-card.productive .stat-value {
+            color: var(--productive);
+        }
+
+        .stat-card.neutral .stat-value {
+            color: var(--neutral);
+        }
+
+        .stat-card.unproductive .stat-value {
+            color: var(--unproductive);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+
+        /* Notification */
+        @keyframes slideIn {
+            from {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .time-label {
+                min-width: 110px;
+                font-size: 0.8rem;
+                padding: 0.6rem 0.8rem;
+            }
+
+            .slot-content {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ TimeFlow</h1>
+            <p class="tagline">Track your productivity, build better habits</p>
+        </header>
+
+        <!-- Date Navigation -->
+        <div class="date-nav">
+            <button onclick="changeDate(-1)">← Previous</button>
+            <span class="current-date" id="currentDate">Today</span>
+            <button onclick="changeDate(1)">Next →</button>
+            <button onclick="goToToday()">Today</button>
+        </div>
+
+        <!-- Motivation Banner -->
+        <div class="motivation-banner" id="motivationBanner" style="display: none;">
+            <h2 id="motivationTitle">🔥 Keep Going!</h2>
+            <p id="motivationMessage">Track your day to see how you're doing!</p>
+            <div id="streakBadge"></div>
+        </div>
+
+        <!-- Comparison Card -->
+        <div class="comparison-card" id="comparisonCard" style="display: none;">
+            <div class="comparison-row">
+                <span class="comparison-label">Yesterday</span>
+                <span class="comparison-value" id="yesterdayValue">-</span>
+            </div>
+            <div class="comparison-row">
+                <span class="comparison-label">Today</span>
+                <span class="comparison-value" id="todayValue">-</span>
+            </div>
+            <div class="comparison-row">
+                <span class="comparison-label">Difference</span>
+                <span class="comparison-value" id="differenceValue">-</span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card productive">
+                <div class="stat-value" id="productiveHours">0</div>
+                <div class="stat-label">Productive Hours</div>
+            </div>
+            <div class="stat-card neutral">
+                <div class="stat-value" id="neutralHours">0</div>
+                <div class="stat-label">Neutral Hours</div>
+            </div>
+            <div class="stat-card unproductive">
+                <div class="stat-value" id="unproductiveHours">0</div>
+                <div class="stat-label">Unproductive Hours</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="productivityScore" style="color: var(--accent);">0%</div>
+                <div class="stat-label">Score</div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline">
+            <h3>📅 Your Day</h3>
+            <div id="timelineContainer"></div>
+        </div>
+    </div>
+
+    <!-- Click-to-Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">What did you do?</h3>
+            <input 
+                type="text" 
+                id="activityInput" 
+                placeholder="e.g., Studying, Gym, Meeting..."
+                autocomplete="off"
+            >
+            <div class="color-picker">
+                <div class="color-option productive selected" onclick="selectColor('productive')">
+                    🟢 Productive
+                </div>
+                <div class="color-option neutral" onclick="selectColor('neutral')">
+                    🟡 Neutral
+                </div>
+                <div class="color-option unproductive" onclick="selectColor('unproductive')">
+                    🔴 Unproductive
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="saveSlot()">Save</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let currentDate = new Date();
+        let settings = {
+            dayStart: '05:00',
+            dayEnd: '23:59',
+            interval: 30 // minutes
+        };
+        let schedule = {};
+        let selectedColor = 'productive';
+        let editingSlot = null;
+
+        // Load data on start
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadSchedule();
+            updateDateDisplay();
+            renderTimeline();
+            updateStats();
+        });
+
+        // Settings
+        function loadSettings() {
+            const saved = localStorage.getItem('timeflow_settings');
+            if (saved) {
+                settings = JSON.parse(saved);
+            }
+        }
+
+        function saveSettings() {
+            localStorage.setItem('timeflow_settings', JSON.stringify(settings));
+        }
+
+        // Schedule
+        function loadSchedule() {
+            const saved = localStorage.getItem('timeflow_schedule');
+            if (saved) {
+                schedule = JSON.parse(saved);
+            }
+        }
+
+        function saveSchedule() {
+            localStorage.setItem('timeflow_schedule', JSON.stringify(schedule));
+        }
+
+        // Date functions
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = currentDate.toLocaleDateString('en-US', options);
+        }
+
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            updateDateDisplay();
+            renderTimeline();
+            updateStats();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            updateDateDisplay();
+            renderTimeline();
+            updateStats();
+        }
+
+        // Generate timeline slots
+        function generateTimeSlots() {
+            const slots = [];
+            const [startH, startM] = settings.dayStart.split(':').map(Number);
+            const [endH, endM] = settings.dayEnd.split(':').map(Number);
+            
+            let currentTime = new Date(2024, 0, 1, startH, startM);
+            const endTime = new Date(2024, 0, 1, endH, endM);
+            
+            while (currentTime <= endTime) {
+                const timeStr = `${String(currentTime.getHours()).padStart(2, '0')}:${String(currentTime.getMinutes()).padStart(2, '0')}`;
+                
+                const nextTime = new Date(currentTime.getTime() + settings.interval * 60000);
+                const endTimeStr = `${String(nextTime.getHours()).padStart(2, '0')}:${String(nextTime.getMinutes()).padStart(2, '0')}`;
+                
+                slots.push({ start: timeStr, end: endTimeStr });
+                
+                currentTime = nextTime;
+            }
+            
+            return slots;
+        }
+
+        function formatTime12Hour(time24) {
+            const [hours, minutes] = time24.split(':').map(Number);
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const hours12 = hours % 12 || 12;
+            return `${hours12}:${String(minutes).padStart(2, '0')} ${period}`;
+        }
+
+        // Render timeline
+        function renderTimeline() {
+            const container = document.getElementById('timelineContainer');
+            const dateKey = currentDate.toISOString().split('T')[0];
+            const daySchedule = schedule[dateKey] || {};
+            const slots = generateTimeSlots();
+            
+            container.innerHTML = '';
+            
+            slots.forEach(slot => {
+                const entry = daySchedule[slot.start];
+                const slotEl = document.createElement('div');
+                slotEl.className = 'time-slot';
+                slotEl.onclick = () => openEditModal(slot.start);
+                
+                const timeLabel = document.createElement('div');
+                timeLabel.className = 'time-label';
+                timeLabel.textContent = `${formatTime12Hour(slot.start)} - ${formatTime12Hour(slot.end)}`;
+                
+                const content = document.createElement('div');
+                if (entry) {
+                    content.className = `slot-content ${entry.type}`;
+                    content.innerHTML = `
+                        <span>${entry.activity}</span>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteSlot('${slot.start}')">Clear</button>
+                    `;
+                } else {
+                    content.className = 'slot-content empty';
+                    content.textContent = 'Click to add activity...';
+                }
+                
+                slotEl.appendChild(timeLabel);
+                slotEl.appendChild(content);
+                container.appendChild(slotEl);
+            });
+        }
+
+        // Modal functions
+        function openEditModal(timeSlot) {
+            editingSlot = timeSlot;
+            const dateKey = currentDate.toISOString().split('T')[0];
+            const entry = schedule[dateKey]?.[timeSlot];
+            
+            document.getElementById('modalTitle').textContent = `${formatTime12Hour(timeSlot)} - What did you do?`;
+            document.getElementById('activityInput').value = entry?.activity || '';
+            
+            if (entry) {
+                selectedColor = entry.type;
+                updateColorSelection();
+            } else {
+                selectedColor = 'productive';
+                updateColorSelection();
+            }
+            
+            document.getElementById('editModal').classList.add('active');
+            document.getElementById('activityInput').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingSlot = null;
+        }
+
+        function selectColor(color) {
+            selectedColor = color;
+            updateColorSelection();
+        }
+
+        function updateColorSelection() {
+            document.querySelectorAll('.color-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector(`.color-option.${selectedColor}`).classList.add('selected');
+        }
+
+        function saveSlot() {
+            const activity = document.getElementById('activityInput').value.trim();
+            if (!activity) {
+                alert('Please enter an activity!');
+                return;
+            }
+            
+            const dateKey = currentDate.toISOString().split('T')[0];
+            if (!schedule[dateKey]) {
+                schedule[dateKey] = {};
+            }
+            
+            schedule[dateKey][editingSlot] = {
+                activity: activity,
+                type: selectedColor
+            };
+            
+            saveSchedule();
+            renderTimeline();
+            updateStats();
+            closeModal();
+            showNotification(`✅ Logged "${activity}"`);
+        }
+
+        function deleteSlot(timeSlot) {
+            const dateKey = currentDate.toISOString().split('T')[0];
+            if (schedule[dateKey]) {
+                delete schedule[dateKey][timeSlot];
+                saveSchedule();
+                renderTimeline();
+                updateStats();
+                showNotification('🗑️ Activity cleared');
+            }
+        }
+
+        // Enter key to save
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && document.getElementById('editModal').classList.contains('active')) {
+                saveSlot();
+            }
+        });
+
+        // Stats
+        function updateStats() {
+            const dateKey = currentDate.toISOString().split('T')[0];
+            const daySchedule = schedule[dateKey] || {};
+            
+            let productive = 0, neutral = 0, unproductive = 0;
+            
+            Object.values(daySchedule).forEach(entry => {
+                if (entry.type === 'productive') productive++;
+                else if (entry.type === 'neutral') neutral++;
+                else if (entry.type === 'unproductive') unproductive++;
+            });
+            
+            const interval = settings.interval / 60;
+            
+            document.getElementById('productiveHours').textContent = (productive * interval).toFixed(1);
+            document.getElementById('neutralHours').textContent = (neutral * interval).toFixed(1);
+            document.getElementById('unproductiveHours').textContent = (unproductive * interval).toFixed(1);
+            
+            const total = productive + neutral + unproductive;
+            const score = total > 0 ? Math.round((productive / total) * 100) : 0;
+            document.getElementById('productivityScore').textContent = score + '%';
+            
+            updateMotivation(productive * interval, score);
+            updateComparison(productive * interval);
+        }
+
+        function updateMotivation(productiveHours, score) {
+            const banner = document.getElementById('motivationBanner');
+            const title = document.getElementById('motivationTitle');
+            const message = document.getElementById('motivationMessage');
+            const streakBadge = document.getElementById('streakBadge');
+            
+            const streak = calculateStreak();
+            
+            if (productiveHours > 0) {
+                banner.style.display = 'block';
+                
+                if (productiveHours >= 8) {
+                    title.textContent = '🔥 Absolute Legend!';
+                    message.textContent = `${productiveHours.toFixed(1)} productive hours! You're crushing it today!`;
+                } else if (productiveHours >= 6) {
+                    title.textContent = '💪 Outstanding!';
+                    message.textContent = `${productiveHours.toFixed(1)} hours of solid productivity. Keep the momentum!`;
+                } else if (productiveHours >= 4) {
+                    title.textContent = '👍 Great Progress!';
+                    message.textContent = `${productiveHours.toFixed(1)} productive hours. You're doing well!`;
+                } else if (productiveHours >= 2) {
+                    title.textContent = '🎯 Good Start!';
+                    message.textContent = `${productiveHours.toFixed(1)} hours logged. Keep building!`;
+                } else {
+                    title.textContent = '✨ You Started!';
+                    message.textContent = `${productiveHours.toFixed(1)} hours - every bit counts. Keep going!`;
+                }
+                
+                if (streak > 0) {
+                    const streakEmoji = streak >= 7 ? '🔥' : streak >= 3 ? '⚡' : '✨';
+                    const streakText = streak === 1 ? 'Started your streak!' : `${streak} Day Streak!`;
+                    streakBadge.innerHTML = `<span class="streak-badge">${streakEmoji} ${streakText}</span>`;
+                } else {
+                    streakBadge.innerHTML = '';
+                }
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        function updateComparison(todayProductiveHours) {
+            const card = document.getElementById('comparisonCard');
+            const yesterdayValue = document.getElementById('yesterdayValue');
+            const todayValue = document.getElementById('todayValue');
+            const differenceValue = document.getElementById('differenceValue');
+            
+            const yesterday = new Date(currentDate);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayKey = yesterday.toISOString().split('T')[0];
+            const yesterdaySchedule = schedule[yesterdayKey] || {};
+            
+            let yesterdayProductive = 0;
+            Object.values(yesterdaySchedule).forEach(entry => {
+                if (entry.type === 'productive') yesterdayProductive++;
+            });
+            
+            const yesterdayHours = (yesterdayProductive * settings.interval / 60).toFixed(1);
+            
+            if (todayProductiveHours > 0 || yesterdayProductive > 0) {
+                card.style.display = 'block';
+                
+                yesterdayValue.textContent = `${yesterdayHours} hours`;
+                todayValue.textContent = `${todayProductiveHours.toFixed(1)} hours`;
+                
+                const diff = todayProductiveHours - parseFloat(yesterdayHours);
+                const diffAbs = Math.abs(diff).toFixed(1);
+                
+                if (diff > 0) {
+                    differenceValue.innerHTML = `↗ +${diffAbs}h better! 🎉`;
+                    differenceValue.className = 'comparison-value better';
+                } else if (diff < 0) {
+                    differenceValue.innerHTML = `↘ ${diffAbs}h less`;
+                    differenceValue.className = 'comparison-value worse';
+                } else {
+                    differenceValue.textContent = 'Same as yesterday';
+                    differenceValue.className = 'comparison-value';
+                }
+            } else {
+                card.style.display = 'none';
+            }
+        }
+
+        function calculateStreak() {
+            let streak = 0;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            for (let i = 0; i < 365; i++) {
+                const checkDate = new Date(today);
+                checkDate.setDate(checkDate.getDate() - i);
+                const dateKey = checkDate.toISOString().split('T')[0];
+                const daySchedule = schedule[dateKey] || {};
+                
+                let productiveCount = 0;
+                Object.values(daySchedule).forEach(entry => {
+                    if (entry.type === 'productive') {
+                        productiveCount++;
+                    }
+                });
+                
+                if (productiveCount > 0) {
+                    streak++;
+                } else {
+                    if (i === 0) {
+                        return 0;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            
+            return streak;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--productive);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // PWA Installation
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallButton();
+        });
+
+        function showInstallButton() {
+            const installBanner = document.createElement('div');
+            installBanner.id = 'installBanner';
+            installBanner.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--productive), var(--accent));
+                color: white;
+                padding: 1rem;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                animation: slideIn 0.3s ease;
+            `;
+            installBanner.innerHTML = `
+                <div style="flex: 1;">
+                    <strong style="display: block; margin-bottom: 0.3rem;">📱 Install TimeFlow</strong>
+                    <span style="font-size: 0.9rem; opacity: 0.9;">Get the app on your home screen!</span>
+                </div>
+                <button onclick="installPWA()" style="
+                    background: white;
+                    color: var(--productive);
+                    border: none;
+                    padding: 0.6rem 1.2rem;
+                    border-radius: 8px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    margin-left: 1rem;
+                ">Install</button>
+                <button onclick="dismissInstall()" style="
+                    background: transparent;
+                    color: white;
+                    border: 1px solid white;
+                    padding: 0.6rem;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    margin-left: 0.5rem;
+                ">✕</button>
+            `;
+            document.body.appendChild(installBanner);
+        }
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showNotification('🎉 App installed! Check your home screen!');
+                    }
+                    deferredPrompt = null;
+                    dismissInstall();
+                });
+            }
+        }
+
+        function dismissInstall() {
+            const banner = document.getElementById('installBanner');
+            if (banner) {
+                banner.style.animation = 'slideDown 0.3s ease';
+                setTimeout(() => banner.remove(), 300);
+            }
+        }
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(registration => {
+                    console.log('Service Worker registered');
+                })
+                .catch(error => {
+                    console.log('Service Worker registration failed:', error);
+                });
+        }
+    </script>
+</body>
+</html>
